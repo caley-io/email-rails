@@ -1,0 +1,9 @@
+bob_primary_team:
+  name: Bob Primary Team
+  avatar_url: https://example.com/bob-team.png
+  workspace: bob_primary_workspace
+
+bob_secondary_team:
+  name: Bob Secondary Team
+  avatar_url: https://example.com/bob-secondary-team.png
+  workspace: bob_secondary_workspace

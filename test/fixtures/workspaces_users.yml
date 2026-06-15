@@ -1,0 +1,7 @@
+bob_primary_membership:
+  workspace: bob_primary_workspace
+  user: bob
+
+bob_secondary_membership:
+  workspace: bob_secondary_workspace
+  user: bob

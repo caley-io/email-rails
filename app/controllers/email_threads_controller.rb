@@ -8,8 +8,8 @@ class EmailThreadsController < ApplicationController
   def inbox
     # TODO: This is a temporary solution to retrieve the last 20 emails
     # TODO: Add a user setting to toggle email servers
-    @email_server = current_user.email_servers.first
-    @email_threads = @email_server.email_threads.includes(:messages)
+    @email_server = current_team&.accounts&.first || current_user.email_servers.first
+    @email_threads = @email_server ? @email_server.email_threads.includes(:messages) : EmailThread.none
   end
 
   def new; end

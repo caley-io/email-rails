@@ -15,6 +15,9 @@ Rails.application.routes.draw do
   end
 
   resources :email_servers
+  resources :workspaces, only: [] do
+    patch :select, on: :member
+  end
   resource :settings, only: %i[edit update]
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

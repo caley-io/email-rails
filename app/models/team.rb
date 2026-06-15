@@ -1,6 +1,8 @@
 class Team < ApplicationRecord
+  belongs_to :workspace
   has_many :teams_users
   has_many :users, through: :teams_users
+  has_many :accounts, class_name: "EmailServer", dependent: :nullify
 end
 
 # == Schema Information

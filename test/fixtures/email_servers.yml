@@ -6,3 +6,4 @@ caley_email_server:
   imap_port: 993
   imap_ssl: true
   user: bob
+  team: bob_primary_team

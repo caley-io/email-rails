@@ -73,6 +73,38 @@
               </div>
             </div>
           </div>
+          <div class="mt-8">
+            <div class="mb-3 px-1">
+              <h1 class="text-md font-medium">Workspaces</h1>
+              <p class="text-xs text-neutral-400">Switch the active workspace and invite people by email.</p>
+            </div>
+
+            <div class="space-y-2">
+              <% current_user.workspaces.includes(:users, :teams).order(:created_at).each do |workspace| %>
+                <div class="flex items-center justify-between gap-4 rounded-xl border border-neutral-700/70 bg-neutral-900/50 p-3">
+                  <div>
+                    <p class="text-sm font-medium text-neutral-100"><%= workspace.name %></p>
+                    <p class="text-xs text-neutral-400">
+                      <%= workspace.users.count %> members
+                      <% if workspace.teams.any? %>
+                        · <%= workspace.teams.count %> teams
+                      <% end %>
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <% if current_workspace == workspace %>
+                      <span class="rounded-full bg-emerald-400/10 px-2 py-1 text-[11px] font-medium text-emerald-300">Active</span>
+                    <% else %>
+                      <%= button_to "Switch", select_workspace_path(workspace), method: :patch, class: "rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-neutral-900" %>
+                    <% end %>
+                    <%= link_to "Invite by email",
+                      "mailto:?subject=#{ERB::Util.url_encode("Join #{workspace.name} on Caley")}&body=#{ERB::Util.url_encode("Hey, I added you to #{workspace.name} on Caley. Reply here so I can coordinate access with you.")}",
+                      class: "rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-100 hover:bg-neutral-700/50" %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
         </div>
       </div>
     </div>
