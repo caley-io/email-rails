@@ -1,3 +1,3 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :user, :workspace
+  attribute :user, :workspace, :team
 end

@@ -7,17 +7,19 @@ class EmailThreadsController < ApplicationController
 
   def inbox
     @email_servers = current_workspace.email_servers
-    @email_threads = EmailThread.joins(:email_server)
-      .where(email_servers: { id: @email_servers.select(:id) })
-      .includes(:messages)
+    @email_threads = EmailThread.joins(:email_server).left_joins(email_server: :team)
+      .where("email_servers.workspace_id = :workspace_id OR teams.workspace_id = :workspace_id",
+             workspace_id: current_workspace.id)
+      .distinct.includes(:messages)
   end
 
   def new; end
 
   def show
-    @thread = EmailThread.joins(:email_server)
-      .where(email_servers: { workspace_id: current_workspace.id })
-      .find(params[:id])
+    @thread = EmailThread.joins(:email_server).left_joins(email_server: :team)
+      .where("email_servers.workspace_id = :workspace_id OR teams.workspace_id = :workspace_id",
+             workspace_id: current_workspace.id)
+      .distinct.find(params[:id])
     @messages = @thread.messages.includes(:user)
   end
 
