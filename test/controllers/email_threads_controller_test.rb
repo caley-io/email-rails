@@ -3,6 +3,7 @@ require "test_helper"
 class EmailThreadsControllerTest < ActionDispatch::IntegrationTest
   setup do
     sign_in users(:bob)
+    users(:bob).owned_workspaces.create!(name: "Bob's workspace")
   end
 
   test "inbox" do
@@ -14,10 +15,4 @@ class EmailThreadsControllerTest < ActionDispatch::IntegrationTest
     get new_email_thread_path
     assert_response :ok
   end
-
-  # TODO: Create fixtures for email_threads
-  # test "show" do
-  #   get email_thread_path(email_threads(:one))
-  #   assert_response :ok
-  # end
 end
