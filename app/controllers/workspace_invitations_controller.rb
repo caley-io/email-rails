@@ -7,7 +7,10 @@ class WorkspaceInvitationsController < ApplicationController
     return head :forbidden unless membership && @workspace.can_manage_members?(current_user)
 
     role = invitation_params[:role].presence || "member"
+    return head :forbidden unless WorkspaceInvitation.roles.key?(role)
     return head :forbidden if role == "admin" && !membership.owner?
+    return redirect_to(workspaces_path, alert: "That person is already a workspace member.") if
+      @workspace.users.exists?(email: invitation_params[:email].to_s.strip.downcase)
 
     invitation, token = WorkspaceInvitation.issue!(
       workspace: @workspace,

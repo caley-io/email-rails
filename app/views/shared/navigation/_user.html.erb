@@ -5,9 +5,6 @@
       <div class="w-44 p-2 text-neutral-400 bg-neutral-700/50 hover:bg-neutral-700/50 rounded-lg">
         <p class="text-xs font-medium text-neutral-200">Settings</p>
       </div>
-      <%= link_to workspaces_path, class: "w-44 px-2 py-2.5 text-xs text-neutral-200 hover:bg-neutral-700 rounded-lg" do %>
-        Workspaces
-      <% end %>
       <%= button_to destroy_user_session_path, class: 'w-full', method: :delete do %>
         <div class="logout-btn flex items-center justify-between w-44 px-2 py-2.5 hover:bg-red-200/10 rounded-lg">
           <div>

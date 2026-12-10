@@ -1,5 +1,4 @@
 class WorkspaceInvitation < ApplicationRecord
-  DIGEST_ALGORITHM = "SHA256"
   TOKEN_TTL = 7.days
 
   belongs_to :workspace
@@ -11,6 +10,11 @@ class WorkspaceInvitation < ApplicationRecord
   before_validation :set_expiration, on: :create
 
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, uniqueness: {
+    scope: :workspace_id,
+    conditions: -> { where(accepted_at: nil) },
+    message: "already has a pending invitation for this workspace"
+  }
   validates :token_digest, presence: true, uniqueness: true
   validates :expires_at, presence: true
 
@@ -33,10 +37,10 @@ class WorkspaceInvitation < ApplicationRecord
   end
 
   def accept!(user)
-    raise ActiveRecord::RecordInvalid, self unless pending?
-    raise ActiveRecord::RecordInvalid, self unless user.email.to_s.casecmp?(email)
+    with_lock do
+      raise ActiveRecord::RecordInvalid, self unless pending?
+      raise ActiveRecord::RecordInvalid, self unless user.email.to_s.casecmp?(email)
 
-    Workspace.transaction do
       workspace.workspaces_users.find_or_create_by!(user: user) do |membership|
         membership.role = role
       end
