@@ -1,3 +1,5 @@
+require "openssl"
+
 class WorkspaceInvitation < ApplicationRecord
   TOKEN_TTL = 7.days
 

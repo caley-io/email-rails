@@ -24,8 +24,18 @@ class WorkspaceInvitationsController < ApplicationController
     redirect_to workspaces_path, alert: error.record.errors.full_messages.to_sentence
   end
 
+  def show
+    @invitation = WorkspaceInvitation.pending.find_by!(
+      token_digest: WorkspaceInvitation.digest(params[:token])
+    )
+  rescue ActiveRecord::RecordNotFound
+    redirect_to root_path, alert: "This invitation is invalid or has expired."
+  end
+
   def accept
-    invitation = WorkspaceInvitation.pending.find_by!(token_digest: WorkspaceInvitation.digest(params[:token]))
+    invitation = WorkspaceInvitation.pending.find_by!(
+      token_digest: WorkspaceInvitation.digest(params[:token])
+    )
     invitation.accept!(current_user)
     session[:workspace_id] = invitation.workspace_id
     redirect_to root_path, notice: "You joined the workspace."

@@ -10,7 +10,8 @@ Rails.application.routes.draw do
     post :switch, on: :member
     resources :invitations, only: :create, controller: "workspace_invitations"
   end
-  get "workspace-invitations/:token/accept", to: "workspace_invitations#accept", as: :accept_workspace_invitation
+  get "workspace-invitations/:token", to: "workspace_invitations#show", as: :workspace_invitation
+  post "workspace-invitations/:token/accept", to: "workspace_invitations#accept", as: :accept_workspace_invitation
 
   resources :email_threads, only: [ :new, :show ] do
     collection do
