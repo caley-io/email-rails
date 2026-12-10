@@ -1,15 +1,15 @@
 class User < ApplicationRecord
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
     :recoverable, :rememberable
 
-  has_many :workspaces_users
+  has_many :workspaces_users, dependent: :destroy
   has_many :workspaces, through: :workspaces_users
+  has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, dependent: :destroy
   has_many :teams_users
   has_many :teams, through: :teams_users
-  has_many :email_servers
+  has_many :email_servers, dependent: :destroy
   has_many :messages
+  has_many :sent_workspace_invitations, class_name: "WorkspaceInvitation", foreign_key: :invited_by_id, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true
   normalizes :email, with: ->(email) { email.strip.downcase }
@@ -21,7 +21,6 @@ class User < ApplicationRecord
   before_save :postfix_email
   before_create :set_profile_color
 
-  # TODO: We probably want to normalize this to the DB with a create/update callback
   def full_name
     "#{first_name} #{last_name}"
   end
@@ -29,12 +28,11 @@ class User < ApplicationRecord
   private
 
   def postfix_email
-    self.email = "#{email}@caley.to" unless email.include?("@caley.to")
+    self.email = "#{email}@caley.to" unless email.include?("@")
   end
 
   def set_profile_color
-    color = [ "amber", "blue", "green", "purple", "red" ].sample
-    self.profile_color = color
+    self.profile_color = [ "amber", "blue", "green", "purple", "red" ].sample
   end
 
   def validate_email_format
@@ -43,23 +41,3 @@ class User < ApplicationRecord
     end
   end
 end
-
-# == Schema Information
-#
-# Table name: users
-#
-#  id                     :bigint           not null, primary key
-#  email                  :string           default(""), not null
-#  encrypted_password     :string           default(""), not null
-#  first_name             :string           not null
-#  last_name              :string           not null
-#  profile_color          :string
-#  remember_created_at    :datetime
-#  reset_password_sent_at :datetime
-#  reset_password_token   :string
-#
-# Indexes
-#
-#  index_users_on_email                 (email) UNIQUE
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#

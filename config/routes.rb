@@ -6,6 +6,12 @@ Rails.application.routes.draw do
     sessions: "users/sessions"
   }
 
+  resources :workspaces, only: [ :index, :create ] do
+    post :switch, on: :member
+    resources :invitations, only: :create, controller: "workspace_invitations"
+  end
+  get "workspace-invitations/:token/accept", to: "workspace_invitations#accept", as: :accept_workspace_invitation
+
   resources :email_threads, only: [ :new, :show ] do
     collection do
       get :inbox
@@ -17,11 +23,7 @@ Rails.application.routes.draw do
   resources :email_servers
   resource :settings, only: %i[edit update]
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up", to: "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/*
   get "service-worker", to: "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest", to: "rails/pwa#manifest", as: :pwa_manifest
 end

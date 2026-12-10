@@ -1,0 +1,8 @@
+You're invited to join <%= @workspace.name %>
+
+<%= @invitation.invited_by.full_name %> invited you to collaborate in this Caley workspace.
+Your assigned role is <%= @invitation.role %>.
+
+This invitation expires in seven days and can only be accepted by the invited email address.
+
+Accept invitation: <%= @accept_url %>

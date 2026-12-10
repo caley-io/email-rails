@@ -1,0 +1,38 @@
+<main class="mx-auto max-w-2xl p-6 space-y-8">
+  <header>
+    <h1 class="text-2xl font-semibold">Workspaces</h1>
+    <p class="mt-1 text-sm text-neutral-400">Create a personal space or collaborate with a team.</p>
+  </header>
+
+  <section class="space-y-3">
+    <h2 class="text-lg font-medium">Your workspaces</h2>
+    <% @workspaces.each do |workspace| %>
+      <div class="flex items-center justify-between rounded-lg border border-neutral-700 p-4">
+        <div>
+          <p class="font-medium"><%= workspace.name %></p>
+          <p class="text-xs text-neutral-400"><%= workspace.workspaces_users.count %> members · <%= workspace.role_for(current_user) %></p>
+        </div>
+        <%= button_to "Switch", switch_workspace_path(workspace), method: :post, class: "rounded bg-neutral-700 px-3 py-2 text-sm" %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-lg font-medium">Create workspace</h2>
+    <%= form_with model: Workspace.new, class: "flex gap-2" do |form| %>
+      <%= form.text_field :name, required: true, maxlength: 80, placeholder: "Workspace name", class: "min-w-0 flex-1 rounded bg-neutral-800 p-2" %>
+      <%= form.submit "Create", class: "rounded bg-sky-600 px-4 py-2" %>
+    <% end %>
+  </section>
+
+  <% if current_workspace&.can_manage_members?(current_user) %>
+    <section class="space-y-3">
+      <h2 class="text-lg font-medium">Invite to <%= current_workspace.name %></h2>
+      <%= form_with url: workspace_invitations_path(current_workspace), scope: :workspace_invitation, class: "flex flex-wrap gap-2" do |form| %>
+        <%= form.email_field :email, required: true, placeholder: "teammate@example.com", class: "min-w-0 flex-1 rounded bg-neutral-800 p-2" %>
+        <%= form.select :role, [["Member", "member"], ["Admin", "admin"]], {}, class: "rounded bg-neutral-800 p-2" %>
+        <%= form.submit "Send invite", class: "rounded bg-sky-600 px-4 py-2" %>
+      <% end %>
+    </section>
+  <% end %>
+</main>
