@@ -1,6 +1,0 @@
-<main class="mx-auto max-w-lg p-6 space-y-5">
-  <h1 class="text-2xl font-semibold">Join <%= @invitation.workspace.name %></h1>
-  <p class="text-sm text-neutral-300"><%= @invitation.invited_by.full_name %> invited <%= @invitation.email %> as a <strong><%= @invitation.role %></strong>.</p>
-  <p class="text-sm text-neutral-400">Sign in with the invited email address to accept. This invitation expires after seven days.</p>
-  <%= button_to "Accept invitation", accept_workspace_invitation_path(token: params[:token]), method: :post, class: "rounded bg-sky-600 px-4 py-2" %>
-</main>
