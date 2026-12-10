@@ -5,7 +5,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     super do |resource|
       if resource.persisted?
         user = resource
-        user.workspaces.create(name: "#{user.first_name}'s Workspace", owner: user)
+        user.owned_workspaces.create!(name: "#{user.first_name}'s Workspace")
       end
     end
   end
